@@ -96,6 +96,7 @@ If `user.email` is unset, empty, or fake — **stop, fix it, then proceed**.
 
 - The `esbuild` override is `"$esbuild"`, referencing the direct dependency spec. Do not duplicate its version range in `overrides`: Dependabot changing only the direct dependency would trigger npm `EOVERRIDE` and skip the update.
 - After changing esbuild, regenerate `package-lock.json`; clean install, TypeScript, unit tests and production build must pass. Preserve the existing audit thresholds and unrelated overrides.
+- Manual native rebuilds may use `Build & Release` with `release_ref=main` and `publish_release=false`: this source guard runs before dependency scripts, retains signing/notarization and uploads seven-day artifacts including `build-source.txt`. Publication still requires a matching version tag; tag-triggered builds continue publishing normally.
 
 ## 4. Verification standards (write in commit body)
 

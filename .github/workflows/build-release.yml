@@ -23,9 +23,14 @@ on:
   workflow_dispatch:
     inputs:
       release_ref:
-        description: Existing version tag to rebuild
+        description: Source ref (main for artifact-only builds, version tag for publication)
         required: true
         type: string
+      publish_release:
+        description: Publish packages to a version-tagged GitHub release
+        required: true
+        type: boolean
+        default: false
       platform:
         description: Platforms to rebuild
         type: choice
@@ -52,6 +57,7 @@ jobs:
           ref: ${{ inputs.release_ref || github.ref }}
 
       - name: Verify release tag
+        if: github.event_name != 'workflow_dispatch' || inputs.publish_release
         shell: bash
         env:
           RELEASE_REF: ${{ inputs.release_ref || github.ref_name }}
@@ -59,6 +65,15 @@ jobs:
           [[ "$RELEASE_REF" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           test "$(git rev-parse HEAD)" = "$(git rev-parse "refs/tags/$RELEASE_REF^{commit}")"
           test "$RELEASE_REF" = "v$(node -p 'require("./package.json").version')"
+
+      - name: Verify artifact-only source
+        if: github.event_name == 'workflow_dispatch' && !inputs.publish_release
+        shell: bash
+        env:
+          SOURCE_REF: ${{ inputs.release_ref }}
+        run: |
+          test "$SOURCE_REF" = main
+          git rev-parse HEAD > build-source.txt
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
@@ -79,7 +94,7 @@ jobs:
       - name: Build web app
         run: npm run build
 
-      - name: Build & publish Electron
+      - name: Build Electron packages
         shell: bash
         # Three branches:
         #   1. CSC_LINK + APPLE_ID set → signed AND notarized macOS build
@@ -91,6 +106,10 @@ jobs:
         # The conditional is in the shell rather than the YAML so it works
         # uniformly on Linux/macOS/Windows runners.
         run: |
+          task_publish_policy=never
+          if [ "$PUBLISH_RELEASE" = "true" ]; then
+            task_publish_policy=always
+          fi
           if [ -n "$CSC_LINK" ]; then
             # Builder 26.15.3 passes the certificate password when unlocking
             # its randomly passworded keychain. Import explicitly to preserve
@@ -111,19 +130,20 @@ jobs:
             unset CSC_LINK CSC_KEY_PASSWORD
             if [ -n "$APPLE_ID" ]; then
               echo "→ Code-signed + notarized build (CSC_LINK + APPLE_ID set)"
-              npx electron-builder --publish always
+              npx electron-builder --publish "$task_publish_policy"
             else
               echo "→ Code-signed build (CSC_LINK set; notarization skipped, APPLE_ID not set)"
-              npx electron-builder --publish always --config.mac.notarize=false
+              npx electron-builder --publish "$task_publish_policy" --config.mac.notarize=false
             fi
           else
             echo "→ Unsigned build (CSC_LINK not set; user needs 'xattr -cr' on macOS)"
-            npx electron-builder --publish always \
+            npx electron-builder --publish "$task_publish_policy" \
               --config.mac.identity=null \
               --config.mac.hardenedRuntime=false \
               --config.mac.notarize=false
           fi
         env:
+          PUBLISH_RELEASE: ${{ github.event_name != 'workflow_dispatch' || inputs.publish_release }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Apple Developer ID certificates are macOS-only — gate the env
           # vars to the macOS runner so non-Mac runners don't trip on them.
@@ -134,3 +154,32 @@ jobs:
           APPLE_ID:                    ${{ runner.os == 'macOS' && secrets.APPLE_ID || '' }}
           APPLE_APP_SPECIFIC_PASSWORD: ${{ runner.os == 'macOS' && secrets.APPLE_APP_SPECIFIC_PASSWORD || '' }}
           APPLE_TEAM_ID:               ${{ runner.os == 'macOS' && secrets.APPLE_TEAM_ID || '' }}
+
+      - name: Verify rebuilt installer exists
+        if: github.event_name == 'workflow_dispatch' && !inputs.publish_release
+        shell: bash
+        run: |
+          case "$RUNNER_OS" in
+            macOS) pattern='*.dmg' ;;
+            Linux) pattern='*.AppImage' ;;
+            Windows) pattern='*.exe' ;;
+            *) exit 1 ;;
+          esac
+          test -n "$(find release -maxdepth 1 -type f -name "$pattern" -print -quit)"
+
+      - name: Upload rebuilt packages
+        if: github.event_name == 'workflow_dispatch' && !inputs.publish_release
+        uses: actions/upload-artifact@v7
+        with:
+          name: futurepinball-${{ runner.os }}-${{ github.run_id }}
+          path: |
+            build-source.txt
+            release/*.dmg
+            release/*.zip
+            release/*.exe
+            release/*.AppImage
+            release/*.deb
+            release/*.blockmap
+            release/latest*.yml
+          if-no-files-found: error
+          retention-days: 7

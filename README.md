@@ -306,6 +306,12 @@ npm run electron-build
 **Time**: ~30 minutes for first build, faster after that.
 
 ### Option 3: Automated Releases (GitHub Actions) ⭐
+
+For a dependency rebuild without publishing a release, manually run **Build &
+Release** with source ref `main` and `publish_release=false` (the manual
+default). It keeps the existing signing/notarization path and uploads installers
+as seven-day workflow artifacts. Publication still requires a matching version
+tag; tag-triggered builds continue publishing normally.
 The repo is wired to publish a release whenever you push a `v*` tag —
 `.github/workflows/build-release.yml` builds Electron for Linux,
 macOS, and Windows in parallel and lets `electron-builder` upload the
