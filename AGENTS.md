@@ -92,6 +92,11 @@ If `user.email` is unset, empty, or fake — **stop, fix it, then proceed**.
 
 ---
 
+### 3.9 Direct dependency overrides must track the declared dependency
+
+- The `esbuild` override is `"$esbuild"`, referencing the direct dependency spec. Do not duplicate its version range in `overrides`: Dependabot changing only the direct dependency would trigger npm `EOVERRIDE` and skip the update.
+- After changing esbuild, regenerate `package-lock.json`; clean install, TypeScript, unit tests and production build must pass. Preserve the existing audit thresholds and unrelated overrides.
+
 ## 4. Verification standards (write in commit body)
 
 ```
@@ -1444,3 +1449,9 @@ resolved. Do not print secret values in scan logs, reviews, or handoffs.
   canonical security gate (672 existing lint warnings, no errors). Production
   browser smoke: 2 gameplay cases pass, 2 private-corpus cases skip. npm production
   and full audits report zero findings today. No release or deployment.
+
+### 2026-12-01 — Dependabot esbuild override repair
+
+- Reproduced the skipped esbuild update with npm dry-run: EOVERRIDE because the direct dependency spec and duplicated override diverge. The override now references `$esbuild`; direct esbuild and its platform packages resolve 0.28.2.
+- Required audit validation also found cross-spawn 7.0.6 in the lockfile despite zero open GitHub alerts. Updated it compatibly to 7.1.2 without adding an advisory suppression.
+- Clean npm install, strict TypeScript, 972 unit tests (one existing skip), production build and the unchanged security audit gate passed. Desktop/web regeneration outcomes are recorded separately after artifact verification.

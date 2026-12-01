@@ -490,6 +490,11 @@ See [DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md) for detailed troubleshooting.
 
 ## 🔒 Security
 
+The esbuild override references the direct dependency with `$esbuild`, so
+Dependabot can update it without an npm `EOVERRIDE` conflict. Keep this reference
+when bumping esbuild and regenerate the lockfile; validate the clean install,
+TypeScript, tests and production build before merging.
+
 The development dependency override for `global-agent` uses upstream 4.1.3 or later
 to remove the unpatched `sprintf-js` dependency (GHSA-hp3w-g68c-fv3c) from
 Electron's download tooling. Keep this override until `@electron/get` no longer
