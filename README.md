@@ -735,3 +735,5 @@ example files, and password-bearing commands. Existing history was audited
 separately; this CI job is not a claim that historical credentials are safe.
 If a credential was committed, revoke or rotate it before considering the leak
 resolved. Do not print secret values in scan logs, reviews, or handoffs.
+
+Dependency maintenance: [2 December 2026 candidate evidence](docs/security-maintenance-2026-12-02.md).

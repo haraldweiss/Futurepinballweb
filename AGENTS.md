@@ -1456,3 +1456,8 @@ resolved. Do not print secret values in scan logs, reviews, or handoffs.
 - Reproduced the skipped esbuild update with npm dry-run: EOVERRIDE because the direct dependency spec and duplicated override diverge. The override now references `$esbuild`; direct esbuild and its platform packages resolve 0.28.2.
 - Required audit validation also found cross-spawn 7.0.6 in the lockfile despite zero open GitHub alerts. Updated it compatibly to 7.1.2 without adding an advisory suppression.
 - Clean npm install, strict TypeScript, 972 unit tests (one existing skip), production build and the unchanged security audit gate passed. Desktop/web regeneration outcomes are recorded separately after artifact verification.
+
+### 2026-12-02 — Prepared dependency security follow-up
+
+See `docs/security-maintenance-2026-12-02.md` for exact candidate versions,
+validation, regeneration decisions and any upstream compatibility hold.
