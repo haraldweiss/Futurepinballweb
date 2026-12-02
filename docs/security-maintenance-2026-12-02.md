@@ -17,3 +17,8 @@ packages a macOS ARM64 directory successfully without signing or publishing.
 All 22 generated web files match public production byte for byte, so static
 publication is unnecessary. The local unsigned package is a compatibility probe,
 not a replacement for the existing signed distribution.
+
+CI run 46816163310 correctly fails the unchanged security gate on the
+node-gyp/tar 7 findings; production dependencies are clean. PR #62 remains a
+draft and must not be merged by bypassing that gate. Browser/build jobs and
+the local packaging probe do not remove this upstream compatibility hold.
