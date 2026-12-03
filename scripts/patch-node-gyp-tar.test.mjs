@@ -11,7 +11,9 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { gzipSync } from 'node:zlib';
 import { create } from 'tar';
-import { resolveNodeGyp } from './patch-node-gyp-tar.mjs';
+import {
+  newSink, oldSink, patchedHash, resolveNodeGyp, upstreamHash,
+} from './patch-node-gyp-tar.mjs';
 
 const exec = promisify(execFile);
 const projectDir = fileURLToPath(new URL('../', import.meta.url));
@@ -34,7 +36,9 @@ async function workspace(t) {
   return dir;
 }
 
-async function fixture(t, { wrongChecksum = false, truncated = false, slowTail = false, raw = false } = {}) {
+async function fixture(t, {
+  wrongChecksum = false, truncated = false, slowTail = false, raw = false, tailBytes = 512,
+} = {}) {
   const dir = await workspace(t);
   const target = join(dir, 'headers', fixtureVersion);
   const temporary = join(dir, 'extract');
@@ -53,7 +57,7 @@ async function fixture(t, { wrongChecksum = false, truncated = false, slowTail =
   const tarBytes = await readFile(tarFile);
   // Retain a complete first header and truncate the final tar member.
   const archive = raw
-    ? Buffer.concat([tarBytes, Buffer.alloc(512)])
+    ? Buffer.concat([tarBytes, Buffer.alloc(tailBytes, 0x5a)])
     : gzipSync(truncated ? tarBytes.subarray(0, -2048) : tarBytes);
   const digest = sha256(archive);
   const checksums = `${wrongChecksum ? '0'.repeat(64) : digest}  ${archiveName}\n` +
@@ -67,10 +71,11 @@ async function fixture(t, { wrongChecksum = false, truncated = false, slowTail =
     if (file !== archiveName) return response.writeHead(404).end();
     if (!slowTail) return response.end(archive);
 
-    // Delay the gzip trailer (or the final block's padding for raw tar)
-    // so the checksum transform must continue after the tar EOF marker.
-    response.write(archive.subarray(0, -8));
-    setTimeout(() => response.end(archive.subarray(-8)), 200);
+    // Delay data past the tar EOF marker (the gzip trailer, or a large raw
+    // tail) so the checksum can only complete after the source is drained.
+    const tail = raw ? Math.min(262_144, archive.length) : 8;
+    response.write(archive.subarray(0, archive.length - tail));
+    setTimeout(() => response.end(archive.subarray(archive.length - tail)), 300);
   });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   t.after(() => {
@@ -108,9 +113,14 @@ test('downloads the delayed gzip trailer and checksums the entire archive', asyn
 });
 
 test('drains a download after the tar end marker before finalizing its checksum', async (t) => {
-  const { install, digest } = await fixture(t, { raw: true, slowTail: true });
+  // The 2 MiB tail after the tar EOF marker is larger than the stream buffer,
+  // so this fails if the extractor stops reading at the archive end.
+  const { target, install, digest } = await fixture(t, {
+    raw: true, slowTail: true, tailBytes: 2 * 1024 * 1024,
+  });
   const result = await install().catch((err) => assert.fail(err.stderr || err.message));
   assert.ok(result.stderr.includes(`content checksum ${archiveName} ${digest}`), result.stderr);
+  assert.equal(await readFile(join(target, headerPath), 'utf8'), headerText);
 });
 
 test('rejects a wrong download checksum and removes partial headers', async (t) => {
@@ -148,12 +158,12 @@ async function guardFixture(t) {
     await writeFile(join(packageDir, 'package.json'), JSON.stringify({ name, version }));
     await writeFile(join(packageDir, 'index.js'), '');
   }
-  async function toolchain(version, source) {
+  async function toolchain(version, source, tarVersion = '8.0.5') {
     await manifest('electron-builder', '26.18.0');
     await manifest('app-builder-lib', '26.18.0');
     await manifest('@electron/rebuild', '4.2.1');
     await manifest('node-gyp', version);
-    await manifest('tar', '8.0.5');
+    await manifest('tar', tarVersion);
     const file = join(dir, 'node_modules/node-gyp/lib/install.js');
     await mkdir(dirname(file), { recursive: true });
     await writeFile(file, source);
@@ -173,6 +183,28 @@ test('checks the applied patch and leaves an already-patched source untouched', 
   await run();
   assert.deepEqual(await readFile(file), source);
   assert.equal((await stat(file)).mtime.getTime(), fixedTime.getTime());
+});
+
+test('rejects an unpatched installer when scripts were skipped, then applies the patch', async (t) => {
+  const { run, toolchain } = await guardFixture(t);
+  const patched = await readFile(installSource, 'utf8');
+  const pristine = patched.replace(newSink, oldSink);
+  assert.notEqual(pristine, patched);
+  assert.equal(sha256(pristine), upstreamHash);
+
+  const file = await toolchain('12.4.0', pristine);
+  await assert.rejects(run('--check'), /Unpatched node-gyp installer/i);
+  await run();
+  assert.equal(sha256(await readFile(file)), patchedHash);
+  const applied = (await stat(file)).mtime.getTime();
+  await run();
+  assert.equal((await stat(file)).mtime.getTime(), applied);
+});
+
+test('rejects a node-gyp tar outside the reviewed major', async (t) => {
+  const { run, toolchain } = await guardFixture(t);
+  await toolchain('12.4.0', await readFile(installSource), '7.5.24');
+  await assert.rejects(run(), (err) => /Expected node-gyp to resolve tar 8/i.test(err.stderr));
 });
 
 test('rejects an unreviewed node-gyp version', async (t) => {

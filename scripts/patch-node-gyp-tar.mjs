@@ -6,17 +6,17 @@ import { fileURLToPath } from 'node:url';
 
 const projectDir = fileURLToPath(new URL('../', import.meta.url));
 const supportedNodeGyp = '12.4.0';
-const upstreamHash = 'f0a0017fec48692a8eb8922b6eaff8d12f4a4eb1af4e42f23efa3e8797dff2c3';
-const patchedHash = '5a4591c8d7d72ff067abb9d5002be1e213c83bde609d13e6256c6d5909be09ca';
+export const upstreamHash = 'f0a0017fec48692a8eb8922b6eaff8d12f4a4eb1af4e42f23efa3e8797dff2c3';
+export const patchedHash = '5a4591c8d7d72ff067abb9d5002be1e213c83bde609d13e6256c6d5909be09ca';
 const buildTools = ['electron-builder', 'app-builder-lib', '@electron/rebuild', 'node-gyp'];
 
-const oldSink = `              tar.extract({
+export const oldSink = `              tar.extract({
                 strip: 1,
                 cwd: tarExtractDir,
                 filter: isValid,
                 onwarn
               })`;
-const newSink = `              async source => {
+export const newSink = `              async source => {
                 await tar.extract({
                   input: source.iterator({ destroyOnReturn: false }),
                   strip: 1,
