@@ -82,7 +82,7 @@ If `user.email` is unset, empty, or fake — **stop, fix it, then proceed**.
 
 ### 3.7 Cabinet deploy (Windows-Cabinet `vpin4kp`)
 - **SSH-Alias**: `cabinet` (= `vpx@192.168.178.180`, Ed25519-Key, passwortlos). User ist **non-admin**.
-- **Build-Pflicht**: auf Mac **`electron-builder --win dir --x64`** (kein wine vorhanden → NSIS-Installer nicht baubar). Liefert `release/win-unpacked/`.
+- **Build-Pflicht**: auf Mac **`npm run electron-package -- --win dir --x64`** (kein wine vorhanden → NSIS-Installer nicht baubar). Liefert `release/win-unpacked/`.
 - **Push**: `taskkill` → `scp` ZIP nach `%TEMP%` → `Expand-Archive` → `robocopy /MIR` nach `C:\Users\vpx\AppData\Local\Programs\Future Pinball Web\`.
 - **Robocopy-Exit-Codes 0–7 sind alle Erfolg** (2 = "Extra files purged"); bei `set -e` muss man `$LASTEXITCODE < 8` abfangen.
 - **Default-Shell auf Cabinet ist `cmd.exe`** — Semikolon-Verkettung geht nicht, PowerShell explizit invoken oder per stdin pipen (`ssh cabinet 'powershell -NoProfile -Command -' <<EOF ... EOF`) statt Inline-Quote-Hell.
@@ -1461,3 +1461,17 @@ resolved. Do not print secret values in scan logs, reviews, or handoffs.
 
 See `docs/security-maintenance-2026-12-02.md` for exact candidate versions,
 validation, regeneration decisions and any upstream compatibility hold.
+
+### 2026-12-03 — Temporary node-gyp compatibility patch for tar 8
+
+- Electron Builder and its node-gyp now share tar 8.0.5. The install script
+  verifies node-gyp 12.4.0 and the exact installer source before applying
+  the patch. `npm run check:node-gyp-tar` also verifies the installed patch
+  before packaging.
+- The download pipeline drains the archive through EOF so the existing SHA-256
+  transform sees every byte. `npm run test:node-gyp-tar` exercises the header
+  download and compiles a disposable addon against this project's Electron.
+- On a build toolchain update, check whether Electron Builder resolves a
+  node-gyp release with full tar 8 support. Remove the patch after verifying
+  the download, checksum, extraction and native build regressions with that
+  released dependency. Follow [upstream node-gyp #3396](https://github.com/nodejs/node-gyp/pull/3396).
