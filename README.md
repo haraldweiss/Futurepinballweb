@@ -305,6 +305,12 @@ npm run electron-build
 **Cost**: $0 — code-signing certs optional (see Releases below).
 **Time**: ~30 minutes for first build, faster after that.
 
+Development installs apply a temporary tar 8 compatibility patch to Electron
+Builder's node-gyp. If you installed with `--ignore-scripts`, run
+`npm run postinstall` before using the Electron packaging commands. To test a
+real header download and addon build locally, run `npm run test:node-gyp-tar`
+with Python and the platform's native compiler installed.
+
 ### Option 3: Automated Releases (GitHub Actions) ⭐
 
 For a dependency rebuild without publishing a release, manually run **Build &
@@ -735,3 +741,5 @@ example files, and password-bearing commands. Existing history was audited
 separately; this CI job is not a claim that historical credentials are safe.
 If a credential was committed, revoke or rotate it before considering the leak
 resolved. Do not print secret values in scan logs, reviews, or handoffs.
+
+Dependency maintenance: [2 December 2026 candidate evidence](docs/security-maintenance-2026-12-02.md).

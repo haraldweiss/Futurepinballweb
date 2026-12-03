@@ -130,14 +130,14 @@ jobs:
             unset CSC_LINK CSC_KEY_PASSWORD
             if [ -n "$APPLE_ID" ]; then
               echo "→ Code-signed + notarized build (CSC_LINK + APPLE_ID set)"
-              npx electron-builder --publish "$task_publish_policy"
+              npm run electron-package -- --publish "$task_publish_policy"
             else
               echo "→ Code-signed build (CSC_LINK set; notarization skipped, APPLE_ID not set)"
-              npx electron-builder --publish "$task_publish_policy" --config.mac.notarize=false
+              npm run electron-package -- --publish "$task_publish_policy" --config.mac.notarize=false
             fi
           else
             echo "→ Unsigned build (CSC_LINK not set; user needs 'xattr -cr' on macOS)"
-            npx electron-builder --publish "$task_publish_policy" \
+            npm run electron-package -- --publish "$task_publish_policy" \
               --config.mac.identity=null \
               --config.mac.hardenedRuntime=false \
               --config.mac.notarize=false
