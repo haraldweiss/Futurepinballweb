@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { mkdtemp, mkdir, writeFile, readFile, rm, access } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, sep } from 'node:path';
 import { promisify } from 'node:util';
 import test from 'node:test';
 
@@ -77,7 +77,7 @@ test('ASAR create, list, stat and extract stay compatible with CommonJS consumer
   await writeFile(join(source, 'payload.txt'), 'archive payload');
   const archive = join(root, 'fixture.asar');
   await asar.createPackage(source, archive);
-  assert.ok(asar.listPackage(archive).includes('/payload.txt'));
+  assert.ok(asar.listPackage(archive).includes(`${sep}payload.txt`));
   assert.equal(asar.statFile(archive, 'payload.txt').size, 15);
   assert.equal(asar.extractFile(archive, 'payload.txt').toString(), 'archive payload');
   const output = join(root, 'extracted');
