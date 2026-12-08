@@ -24,10 +24,10 @@
     "stop:force": "node stop-game.js --force",
     "install:setup": "node scripts/installer.js",
     "install:check": "node scripts/installer.js --check-only",
-    "postinstall": "node scripts/patch-node-gyp-tar.mjs",
+    "postinstall": "node scripts/patch-node-gyp-tar.mjs && node scripts/patch-rimraf-glob.mjs",
     "check:node-gyp-tar": "node scripts/patch-node-gyp-tar.mjs --check",
     "test:node-gyp-tar": "node --test scripts/patch-node-gyp-tar.test.mjs",
-    "electron-package": "npm run check:node-gyp-tar && electron-builder",
+    "electron-package": "npm run check:node-gyp-tar && npm run check:packaging-glob && electron-builder",
     "electron-dev": "electron . --inspect",
     "electron-build": "npm run build && npm run electron-package",
     "electron-dist": "npm run build && npm run electron-package -- --publish never",
@@ -46,7 +46,9 @@
     "typecheck": "node node_modules/typescript-native/bin/tsc --noEmit",
     "test:lint-security": "node --test scripts/security-lint.test.mjs",
     "test:e2e": "npm run build && playwright test",
-    "test:audit-gate": "node --test scripts/audit-gate.test.mjs"
+    "test:audit-gate": "node --test scripts/audit-gate.test.mjs",
+    "check:packaging-glob": "node scripts/patch-rimraf-glob.mjs --check",
+    "test:packaging-glob": "node --test scripts/patch-rimraf-glob.test.mjs scripts/packaging-glob.test.mjs"
   },
   "overrides": {
     "uuid": "^11.1.1",
@@ -61,7 +63,9 @@
     "filelist": "^2.0.2",
     "app-builder-lib": {
       "tar": "$tar"
-    }
+    },
+    "@electron/asar": "4.3.4",
+    "glob": "14.0.6"
   },
   "dependencies": {
     "@codemirror/commands": "^6.11.2",

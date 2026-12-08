@@ -44,6 +44,12 @@ jobs:
     - name: Test native header download and addon build
       run: npm run test:node-gyp-tar
 
+    - name: Verify packaging glob compatibility
+      run: npm run check:packaging-glob
+
+    - name: Test packaging glob consumers and patch guard
+      run: npm run test:packaging-glob
+
     - name: Build web app (Vite)
       run: npm run build
 
