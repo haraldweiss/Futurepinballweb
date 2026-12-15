@@ -743,3 +743,8 @@ If a credential was committed, revoke or rotate it before considering the leak
 resolved. Do not print secret values in scan logs, reviews, or handoffs.
 
 Dependency maintenance: [2 December 2026 candidate evidence](docs/security-maintenance-2026-12-02.md).
+
+
+### Dependency maintenance — 15 December 2026
+
+Source `ffd63df0`: web app and three desktop targets regenerated and verified. Deployment evidence and rollback paths are in the dated AGENTS.md handoff and [cross-project report](https://github.com/haraldweiss/wolfini_de_web/blob/main/docs/security-review-2026-12-15.md).

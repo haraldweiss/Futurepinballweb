@@ -1475,3 +1475,10 @@ validation, regeneration decisions and any upstream compatibility hold.
   node-gyp release with full tar 8 support. Remove the patch after verifying
   the download, checksum, extraction and native build regressions with that
   released dependency. Follow [upstream node-gyp #3396](https://github.com/nodejs/node-gyp/pull/3396).
+
+
+### 2026-12-15 — Dependency web and desktop regeneration
+
+- Reviewed merged #66, source `ffd63df0e1b6a48bb4e96cdf5ca3ed7272912e18`; 972 tests pass (one existing skip), types/build pass and npm audit has zero findings. No sandbox or strict-type gate changed.
+- Published 22 generated web files; every public byte matches the build. Old assets retained, HTML precedes service-worker activation. Private rollback files: Oracle `/root/dependabot-20261215/static-before-pinball/`.
+- [Artifact-only desktop build 49478228047](https://github.com/haraldweiss/Futurepinballweb/actions/runs/49478228047) completed Linux, Windows and macOS; three downloadable artifacts exist. Version/tag/release and installed clients unchanged. Cross-project [report](https://github.com/haraldweiss/wolfini_de_web/blob/main/docs/security-review-2026-12-15.md).
