@@ -1499,3 +1499,15 @@ checks remain operational history; age and document size alone do not authorize
 archival or imply that unresolved work is finished. Repaired two README links to
 the video-editor quick start and deployment guide already moved under `docs/`.
 No runtime source changed.
+
+
+### 2026-12-17 — Unresolved semver security follow-up from documentation CI
+
+Documentation PR #69 exposed an existing production `semver` 7.7.4 finding:
+[CVE-2026-137201 / GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6),
+range-parsing ReDoS; the patched 7.x release is 7.8.6. The documentation branch
+and its base have byte-identical `package-lock.json`; this review does not fix
+the dependency or establish runtime exploitability. Retain the failing Security
+Audit/Quality Gate evidence rather than adding an audit exception. A separate
+dependency change must verify the updater/build dependency graph and applicable
+Electron packaging checks before this follow-up is closed.
