@@ -454,7 +454,7 @@ Edit `src/types.ts` to customize:
 - Video event bindings
 
 ### Add Custom Videos
-See [VIDEO_EDITOR_QUICK_START.md](./VIDEO_EDITOR_QUICK_START.md):
+See [VIDEO_EDITOR_QUICK_START.md](docs/video/VIDEO_EDITOR_QUICK_START.md):
 1. Open integrated editor
 2. Click "🎬 Videos" tab
 3. Upload videos or use templates
@@ -496,7 +496,7 @@ Use the integrated editor:
 - Close other applications
 - Check GPU acceleration enabled
 
-See [DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md) for detailed troubleshooting.
+See [DEPLOYMENT_GUIDE.md](docs/guides/DEPLOYMENT_GUIDE.md) for detailed troubleshooting.
 
 ---
 
@@ -748,3 +748,8 @@ Dependency maintenance: [2 December 2026 candidate evidence](docs/security-maint
 ### Dependency maintenance — 15 December 2026
 
 Source `ffd63df0`: web app and three desktop targets regenerated and verified. Deployment evidence and rollback paths are in the dated AGENTS.md handoff and [cross-project report](https://github.com/haraldweiss/wolfini_de_web/blob/main/docs/security-review-2026-12-15.md).
+
+
+## Instruction maintenance — 2026-12-17
+
+The [agent instructions](AGENTS.md#2026-12-17--documentation-findings-review) now distinguish the incomplete and complete June 21 FPM/FPL research transcriptions. Both records and their original fragment links are preserved, together with unresolved build and release notes. The README video-editor and deployment-guide links now follow their existing locations under `docs/`. Documentation only; no application or cabinet deployment is required.

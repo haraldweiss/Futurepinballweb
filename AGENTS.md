@@ -539,6 +539,9 @@ npm run build && scp -r dist/* oracle-vm:/var/www/futurepinball/dist/ && ssh ora
 
 ### 2026-06-21 — FPM/FPL Model Format Research
 
+Historical transcription: some inline values were absent in this copy. Preserve
+it as recorded; the [complete transcription below](#2026-06-21--fpmfpl-model-format-research-complete-transcription) retains the detailed values.
+
 **Background:** Goal to import original Future Pinball tables with accurate 3D models from NAS.
 
 **FPL Library Structure (CFB format, ConanModels.fpl analyzed via node scripts):**
@@ -566,7 +569,9 @@ npm run build && scp -r dist/* oracle-vm:/var/www/futurepinball/dist/ && ssh ora
 
 
 
-### 2026-06-21 — FPM/FPL Model Format Research
+<a id="2026-06-21--fpmfpl-model-format-research-1"></a>
+
+### 2026-06-21 — FPM/FPL Model Format Research (complete transcription)
 
 Background: Goal to import original Future Pinball tables with accurate 3D models from NAS.
 
@@ -1482,3 +1487,15 @@ validation, regeneration decisions and any upstream compatibility hold.
 - Reviewed merged #66, source `ffd63df0e1b6a48bb4e96cdf5ca3ed7272912e18`; 972 tests pass (one existing skip), types/build pass and npm audit has zero findings. No sandbox or strict-type gate changed.
 - Published 22 generated web files; every public byte matches the build. Old assets retained, HTML precedes service-worker activation. Private rollback files: Oracle `/root/dependabot-20261215/static-before-pinball/`.
 - [Artifact-only desktop build 49478228047](https://github.com/haraldweiss/Futurepinballweb/actions/runs/49478228047) completed Linux, Windows and macOS; three downloadable artifacts exist. Version/tag/release and installed clients unchanged. Cross-project [report](https://github.com/haraldweiss/wolfini_de_web/blob/main/docs/security-review-2026-12-15.md).
+
+
+### 2026-12-17 — Documentation findings review
+
+Distinguished the two June 21 FPM/FPL research records and linked the incomplete
+transcription to the complete one. The second record's original fragment remains
+an explicit alias. Both bodies, including originally missing values, are retained
+without reconstruction. Old extraction/build notes and pending release/platform
+checks remain operational history; age and document size alone do not authorize
+archival or imply that unresolved work is finished. Repaired two README links to
+the video-editor quick start and deployment guide already moved under `docs/`.
+No runtime source changed.
