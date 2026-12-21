@@ -91,7 +91,7 @@
     "eslint-plugin-security": "^4.2.1",
     "fake-indexeddb": "^6.2.9",
     "happy-dom": "^21.0.4",
-    "rollup": "^4.70.2",
+    "rollup": "^5.0.4",
     "tar": "^8.1.7",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
