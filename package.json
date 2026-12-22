@@ -62,10 +62,12 @@
     "minimatch@>=9": "^11.0.10",
     "filelist": "^2.0.2",
     "app-builder-lib": {
-      "tar": "$tar"
+      "tar": "$tar",
+      "plist": "^5.0.1"
     },
     "@electron/asar": "4.3.4",
-    "glob": "14.0.6"
+    "glob": "14.0.6",
+    "semver@>=7": "^7.8.6"
   },
   "dependencies": {
     "@codemirror/commands": "^6.11.2",
