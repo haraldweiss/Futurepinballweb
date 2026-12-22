@@ -1528,3 +1528,19 @@ Electron packaging checks before this follow-up is closed.
   sibling wolfini_de_web docs/security-maintenance-2026-12-22.md.
 - TypeScript 7 proposals remain gated on lint-tool peer compatibility; no
   force/legacy-peer-deps installation is permitted to hide the failure.
+
+
+### 2026-12-22 — TypeScript/Rollup proposals resolved
+
+- Supersedes #72 through Microsoft's native7.1.2/compiler-API6 arrangement:
+  typescript aliases @typescript/typescript6 for ESLint; typecheck/build
+  continue selecting native7 explicitly. All existing strict/security gates
+  remain; no forced peer install.
+- Supersedes #71 by removing unused direct Rollup4. Vite8 uses Rolldown, and
+  no source/tooling imports or invokes Rollup. This avoids Rollup5's higher
+  Node22.22 minimum while preserving advertised Node22.13+ support.
+-972 tests/one old skip, type/security/audit checks, packaging glob and13
+  native-header checks pass. Production graph and all22 emitted files are
+  byte-identical; Electron/release inputs unchanged, no further desktop
+  publication needed. Prior successful three-platform artifacts retained.
+- Evidence: sibling wolfini_de_web docs/dependency-unblock-2026-12-22.md.

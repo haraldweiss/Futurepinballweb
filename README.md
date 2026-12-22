@@ -760,3 +760,8 @@ override. Electron-builder's subtree also uses plist >=5.0.1 (locked 5.2.2) for
 GHSA-rwwr-mcmf-whxp; production and development audit gates stay enabled.
 See the [dependency maintenance handoff](AGENTS.md#2026-12-22--semver-follow-up-repaired-plist-packaging-dependency-patched)
 for compatibility limits and regeneration evidence.
+
+The compiler/API split follows Microsoft's supported transition: native
+TypeScript7.1.2 checks/builds, TypeScript6 API for ESLint via the compatibility
+package. Unused Rollup was removed; Vite uses Rolldown and the supported Node
+minimum is retained. Production output is unchanged; [verification](https://github.com/haraldweiss/wolfini_de_web/blob/main/docs/dependency-unblock-2026-12-22.md).
