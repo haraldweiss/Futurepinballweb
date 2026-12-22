@@ -755,8 +755,8 @@ Source `ffd63df0`: web app and three desktop targets regenerated and verified. D
 The [agent instructions](AGENTS.md#2026-12-17--documentation-findings-review) now distinguish the incomplete and complete June 21 FPM/FPL research transcriptions. Both records and their original fragment links are preserved, together with unresolved build and release notes. The README video-editor and deployment-guide links now follow their existing locations under `docs/`. Documentation only; no application or cabinet deployment is required.
 
 
-Documentation CI also exposed an existing `semver` 7.7.4 advisory
-([CVE-2026-137201](https://github.com/advisories/GHSA-rfgr-cjwv-66j6)); the
-[unresolved dependency follow-up](AGENTS.md#2026-12-17--unresolved-semver-security-follow-up-from-documentation-ci)
-retains the failed security-check evidence and required verification. This
-documentation repair does not resolve that dependency finding.
+The December 17 semver advisory is repaired by the reviewed semver 7.8.6
+override. Electron-builder's subtree also uses plist 5.0.1 for
+GHSA-rwwr-mcmf-whxp; production and development audit gates stay enabled.
+See the [dependency maintenance handoff](AGENTS.md#2026-12-22--semver-follow-up-repaired-plist-packaging-dependency-patched)
+for compatibility limits and regeneration evidence.

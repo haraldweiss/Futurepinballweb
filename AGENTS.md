@@ -1511,3 +1511,20 @@ the dependency or establish runtime exploitability. Retain the failing Security
 Audit/Quality Gate evidence rather than adding an audit exception. A separate
 dependency change must verify the updater/build dependency graph and applicable
 Electron packaging checks before this follow-up is closed.
+
+
+### 2026-12-22 — semver follow-up repaired; plist packaging dependency patched
+
+- Resolves the December 17 semver follow-up through `semver@>=7` override
+  ^7.8.6; separate required semver 5/6 consumers remain intact.
+- Newly reported GHSA-rwwr-mcmf-whxp requires plist 5.0.1. Scope that override
+  to app-builder-lib's subtree; the supported Electron-builder execution path
+  resolves CommonJS osx-sign/universal and synchronous parse/build APIs. The
+  separate osx-sign ESM distribution's default import is not compatible; do not
+  broaden this override to unrelated applications without review.
+- npm production/full audit gates pass without new exceptions. Existing glob
+  and native-header packaging checks, plus consumer XML roundtrips pass.
+  Cross-platform regeneration and deployment receipts are recorded in the
+  sibling wolfini_de_web docs/security-maintenance-2026-12-22.md.
+- TypeScript 7 proposals remain gated on lint-tool peer compatibility; no
+  force/legacy-peer-deps installation is permitted to hide the failure.
