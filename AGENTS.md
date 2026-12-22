@@ -1517,7 +1517,7 @@ Electron packaging checks before this follow-up is closed.
 
 - Resolves the December 17 semver follow-up through `semver@>=7` override
   ^7.8.6; separate required semver 5/6 consumers remain intact.
-- Newly reported GHSA-rwwr-mcmf-whxp requires plist 5.0.1. Scope that override
+- Newly reported GHSA-rwwr-mcmf-whxp requires plist >=5.0.1 (locked 5.2.2). Scope that override
   to app-builder-lib's subtree; the supported Electron-builder execution path
   resolves CommonJS osx-sign/universal and synchronous parse/build APIs. The
   separate osx-sign ESM distribution's default import is not compatible; do not

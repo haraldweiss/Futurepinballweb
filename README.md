@@ -756,7 +756,7 @@ The [agent instructions](AGENTS.md#2026-12-17--documentation-findings-review) no
 
 
 The December 17 semver advisory is repaired by the reviewed semver 7.8.6
-override. Electron-builder's subtree also uses plist 5.0.1 for
+override. Electron-builder's subtree also uses plist >=5.0.1 (locked 5.2.2) for
 GHSA-rwwr-mcmf-whxp; production and development audit gates stay enabled.
 See the [dependency maintenance handoff](AGENTS.md#2026-12-22--semver-follow-up-repaired-plist-packaging-dependency-patched)
 for compatibility limits and regeneration evidence.
