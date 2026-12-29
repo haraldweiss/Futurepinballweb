@@ -502,6 +502,13 @@ See [DEPLOYMENT_GUIDE.md](docs/guides/DEPLOYMENT_GUIDE.md) for detailed troubles
 
 ## 🔒 Security
 
+The active [branch ruleset](https://github.com/haraldweiss/Futurepinballweb/rules/13610208)
+blocks deletion and force pushes on `main` and other branches. Its only namespace
+exception is `refs/heads/dependabot/**/*`, allowing Dependabot to rebase and
+recreate its update branches automatically. The recursive pattern covers nested
+npm, pip and GitHub Actions branch paths. Existing administrator bypass permissions
+are unchanged; Dependabot has no global bypass on `main`.
+
 The esbuild override references the direct dependency with `$esbuild`, so
 Dependabot can update it without an npm `EOVERRIDE` conflict. Keep this reference
 when bumping esbuild and regenerate the lockfile; validate the clean install,
