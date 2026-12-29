@@ -77,7 +77,7 @@
     "@codemirror/view": "^6.44.5",
     "electron-updater": "^6.8.11",
     "esbuild": "^0.28.2",
-    "three": "0.187.0"
+    "three": "0.188.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
