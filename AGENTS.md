@@ -61,7 +61,8 @@ If `user.email` is unset, empty, or fake — **stop, fix it, then proceed**.
 - `physics` from `./game` is the Rapier2D state. Don't reach into it from UI code — go through helpers.
 
 ### 3.4 Force-push
-- `main` is protected by a "prevent unauthorized deletion" ruleset (deletion + non_fast_forward). Bypass is allowed for the repo owner, but **always confirm with the human** before force-push — a careless force-push in this repo already cost a merged PR once.
+- `main` is protected by a "prevent unauthorized deletion" ruleset (deletion + non_fast_forward). Bypass is allowed for the repo owner, but **always confirm with the human** before a manual force-push — a careless force-push in this repo already cost a merged PR once.
+- Ruleset **13610208** remains active for `~ALL` branches except `refs/heads/dependabot/**/*`. This narrow namespace exclusion permits automatic Dependabot rebases/recreation while retaining both protections on `main` and other branches. Preserve the existing admin bypass; do not grant Dependabot a global bypass that also covers `main`.
 
 ### 3.5 Electron build
 - Don't bump `electron-updater` without testing on macOS arm64 build. Past releases broke auto-update.
@@ -150,6 +151,17 @@ Don't fake verification. State explicitly what you ran and what you skipped.
 ---
 
 ## 7. Handoff zone (free-form, append-only)
+
+### 2026-12-29 — Dependabot rebase protection exception
+
+- Owner requested automatic Dependabot rebases with `main` still protected.
+  Added only `refs/heads/dependabot/**/*` to active ruleset 13610208's
+  exclusions; rules, all-branch inclusion and existing admin bypass unchanged.
+- GitHub's effective-rules API confirms `main` exactly matches its saved
+  deletion/non-fast-forward rules. Four npm/pip/Actions/flat Dependabot ref
+  probes have no applicable rules; three ordinary/lookalike probes retain
+  both protections. No branch was force-pushed or deleted. There was no open
+  Dependabot PR for an end-to-end bot rebase; verification used live rules.
 
 ### 2026-11-04 — Stable Electron 43 security patch and modern FileList
 
