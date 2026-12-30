@@ -93,7 +93,7 @@
     "eslint-plugin-security": "^4.2.1",
     "fake-indexeddb": "^6.2.9",
     "happy-dom": "^21.0.4",
-    "tar": "^8.2.1",
+    "tar": "^8.2.3",
     "tsx": "^4.23.16",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "typescript-native": "npm:typescript@^7.1.2",
